@@ -72,6 +72,10 @@ Instala as ferramentas, configura Git e SSH, e prepara o ambiente Node — tudo 
 - **[`ai-clis.sh`](./ai-clis.sh)** — instala os CLIs de IA (Claude Code, Codex, Gemini, opencode)
   pelos canais oficiais. O app **Orca** (IDE/hub que agrupa esses agentes) é instalado à parte
   pelo site — ver abaixo.
+- **[`chrome-mcp/`](./chrome-mcp/)**: MCP `chrome` que liga os agentes (contas do rodízio do Claude,
+  Codex, agy, opencode) ao Chrome de verdade pela Playwright Extension. Substitui o Claude in Chrome,
+  que só funciona na conta em que a extensão está logada. Instale a extensão, copie o token e rode
+  `bash chrome-mcp/install.sh --from-clipboard`. Idempotente.
 
 ### Apps instalados manualmente (sem cask)
 

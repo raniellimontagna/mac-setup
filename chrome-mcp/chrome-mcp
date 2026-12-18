@@ -1,0 +1,25 @@
+#!/bin/sh
+# chrome-mcp: servidor MCP "chrome" que liga qualquer agente ao Chrome real
+# pela Playwright Extension (Playwright MCP em modo --extension).
+#
+# A ponte é local e não depende de conta, então serve para todas as contas do
+# rodízio do Claude Code, Codex, opencode e agy. Instalação: chrome-mcp/install.sh.
+#
+# Token: ~/.config/chrome-mcp/token (chmod 600, fora do repo). Se a extensão
+# gerar token novo, troque só esse arquivo.
+# Perfil: CHROME_MCP_PROFILE (padrão "Profile 1"). O nome da pasta do perfil
+# aparece em chrome://version, campo "Profile Path".
+
+TOKEN_FILE="$HOME/.config/chrome-mcp/token"
+if [ -r "$TOKEN_FILE" ]; then
+  PLAYWRIGHT_MCP_EXTENSION_TOKEN="$(cat "$TOKEN_FILE")"
+  export PLAYWRIGHT_MCP_EXTENSION_TOKEN
+fi
+
+NODE="$HOME/.local/share/fnm/node-versions/v24.18.0/installation/bin/node"
+[ -x "$NODE" ] || NODE="$(command -v node)"
+
+exec "$NODE" "$HOME/.local/share/mcp-servers/node_modules/@playwright/mcp/cli.js" \
+  --extension \
+  --profile-dir-name="${CHROME_MCP_PROFILE:-Profile 1}" \
+  "$@"
