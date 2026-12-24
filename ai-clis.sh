@@ -17,7 +17,13 @@ eval "$(/opt/homebrew/bin/brew shellenv)" 2>/dev/null || true
 command -v fnm >/dev/null 2>&1 && eval "$(fnm env)" 2>/dev/null || true
 
 echo "==> Claude Code (Anthropic)"
-npm install -g @anthropic-ai/claude-code
+# Instalação nativa, em ~/.local/bin/claude. Não use o pacote do npm: ele cria
+# uma segunda cópia, que fica para trás porque só a nativa se atualiza sozinha.
+if [ -x "$HOME/.local/bin/claude" ]; then
+  "$HOME/.local/bin/claude" update
+else
+  curl -fsSL https://claude.ai/install.sh | bash
+fi
 
 echo "==> Codex (OpenAI)"
 npm install -g @openai/codex
@@ -38,7 +44,6 @@ run_pi() { # <dir> <comando> <nome>
     ( cd "$1" && eval "$2" ) >/dev/null 2>&1 && echo "  ✅ $3" || echo "  ⚠️ $3 (rode manualmente se der problema)"
   fi
 }
-run_pi "$GROOT/@anthropic-ai/claude-code" "AUTHORIZED=1 node install.cjs" "claude-code"
 run_pi "$GROOT/opencode-ai" "node ./postinstall.mjs" "opencode"
 run_pi "$GROOT/@google/gemini-cli/node_modules/@github/keytar" "node script/install.js || npm run build" "keytar (gemini)"
 run_pi "$GROOT/@google/gemini-cli/node_modules/node-pty" "npx --yes node-gyp rebuild && { [ -f scripts/post-install.js ] && node scripts/post-install.js || true; }" "node-pty (gemini)"
