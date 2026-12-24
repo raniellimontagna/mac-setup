@@ -93,7 +93,9 @@ fi
 
 # --- CLI modernas ---
 # eza (ls moderno). Se não existir, cai no ls normal.
-if command -v eza >/dev/null 2>&1; then
+# Só com terminal na entrada: sem ele, `eza` sem caminho espera a lista de
+# arquivos pela entrada padrão e trava (acontecia no shell do Claude).
+if [[ -t 0 ]] && command -v eza >/dev/null 2>&1; then
   alias ls='eza --icons --group-directories-first'
   alias ll='eza -lah --icons --git --group-directories-first'
   alias lt='eza --tree --level=2 --icons'
