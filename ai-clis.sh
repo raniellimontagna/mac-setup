@@ -3,13 +3,10 @@
 # ai-clis.sh — instala os CLIs de IA que uso, pelos canais oficiais.
 # Rode manualmente:  bash ai-clis.sh
 #
-# Observação: eu uso o app **Superset** (https://superset.com) como "hub" que
-# agrupa esses agentes num terminal só. O Superset apenas ENVOLVE os CLIs reais
-# — ele não os instala. Então:
-#   1) Instale o app Superset pelo site dele (não é o `superset` do Homebrew,
-#      que é o Apache Superset de BI — coisa diferente).
-#   2) Rode este script para ter os CLIs reais no PATH (funcionam soltos e
-#      também são detectados pelos wrappers do Superset).
+# Observação: eu uso o app **Orca** (instalado pelo site, ver README) como
+# IDE/hub que agrupa esses agentes. O Orca apenas ENVOLVE os CLIs reais — ele
+# não os instala. Rode este script para ter os CLIs reais no PATH (funcionam
+# soltos e também são detectados pelo Orca).
 #
 set -euo pipefail
 
@@ -28,8 +25,11 @@ fi
 echo "==> Codex (OpenAI)"
 npm install -g @openai/codex
 
-echo "==> Gemini CLI (Google)"
-npm install -g @google/gemini-cli
+echo "==> Antigravity CLI (Google) — comando agy"
+# Substitui o Gemini CLI, que parou de atender planos individuais (AI Pro/Ultra)
+# em 18/06/2026. Instalador oficial; binário vai para ~/.local/bin/agy.
+# Login: rode `agy` e entre com a conta Google no navegador (fica no Keychain).
+command -v agy >/dev/null 2>&1 && agy update || curl -fsSL https://antigravity.google/cli/install.sh | bash
 
 echo "==> opencode (SST)"
 npm install -g opencode-ai
@@ -45,12 +45,10 @@ run_pi() { # <dir> <comando> <nome>
   fi
 }
 run_pi "$GROOT/opencode-ai" "node ./postinstall.mjs" "opencode"
-run_pi "$GROOT/@google/gemini-cli/node_modules/@github/keytar" "node script/install.js || npm run build" "keytar (gemini)"
-run_pi "$GROOT/@google/gemini-cli/node_modules/node-pty" "npx --yes node-gyp rebuild && { [ -f scripts/post-install.js ] && node scripts/post-install.js || true; }" "node-pty (gemini)"
 
 echo ""
 echo "Instalados. Versões:"
-for c in claude codex gemini opencode; do
+for c in claude codex agy opencode; do
   command -v "$c" >/dev/null 2>&1 && printf "  %-9s %s\n" "$c" "$($c --version 2>/dev/null | head -1)" || printf "  %-9s (rode 'hash -r' ou reabra o terminal)\n" "$c"
 done
 

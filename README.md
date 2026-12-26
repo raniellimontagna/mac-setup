@@ -69,9 +69,15 @@ Instala as ferramentas, configura Git e SSH, e prepara o ambiente Node — tudo 
   **grill-me**/**grilling** (entrevista sobre um plano/design antes de implementar) e
   **grill-with-docs**/**domain-modeling** (mesma entrevista, mas registra glossário em `CONTEXT.md`
   e ADRs em `docs/adr/` no repo conforme as decisões fecham). Idempotente.
-- **[`ai-clis.sh`](./ai-clis.sh)** — instala os CLIs de IA (Claude Code, Codex, Gemini, opencode)
-  pelos canais oficiais. O app **Orca** (IDE/hub que agrupa esses agentes) é instalado à parte
+- **[`ai-clis.sh`](./ai-clis.sh)** — instala os CLIs de IA (Claude Code, Codex, Antigravity `agy`, opencode)
+  pelos canais oficiais. O Gemini CLI saiu: desde 18/06/2026 ele não atende planos individuais
+  (AI Pro/Ultra); o substituto é o Antigravity CLI. O app **Orca** (IDE/hub que agrupa esses agentes) é instalado à parte
   pelo site — ver abaixo.
+- **[`antigravity-setup.sh`](./antigravity-setup.sh)** — prepara o `agy`: expõe as skills de
+  `~/.agents/skills` (menos `gsd-*`) em `~/.gemini/antigravity-cli/skills` e instala hooks, MCP e
+  skills do **ai-memory**. Idempotente. As regras globais ficam em `~/.gemini/GEMINI.md` (espelho do
+  `~/.codex/AGENTS.md`) e os outros MCPs em `~/.gemini/config/mcp_config.json` — fora do repo, têm
+  caminho e chave locais. Login: rode `agy` e entre com a conta Google; `/logout` troca de conta.
 - **[`chrome-mcp/`](./chrome-mcp/)**: MCP `chrome` que liga os agentes (contas do rodízio do Claude,
   Codex, agy, opencode) ao Chrome de verdade pela Playwright Extension. Substitui o Claude in Chrome,
   que só funciona na conta em que a extensão está logada. Instale a extensão, copie o token e rode
