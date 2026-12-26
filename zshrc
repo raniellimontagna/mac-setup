@@ -289,7 +289,6 @@ codex_profile() {
 }
 export CODEX_HOME="$HOME/.codex"
 codex_profile pessoal "$HOME/.codex"     # explícito; equivale ao `codex` puro
-codex_profile gui                        # conta do Gui, isolada em ~/.codex-gui
 codex_profile tala                       # conta da Tala, isolada em ~/.codex-tala
 
 # Chave do MCP do catálogo Tala: o valor mora no Keychain, não neste arquivo.
