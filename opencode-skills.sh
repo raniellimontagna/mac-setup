@@ -5,8 +5,7 @@
 # então não interfere no Claude Code). Idempotente — rode de novo após
 # atualizar os plugins (ele re-aponta pra versão mais nova).
 #
-# NÃO inclui o gsd: ele tem instalador multi-runtime próprio (@opengsd/gsd-core,
-# veja gsd-install.sh) que já instala nativo no opencode, Claude Code e Codex.
+# NÃO inclui o gsd: ele é instalado só no projeto que usa (veja gsd-install.sh).
 #
 set -uo pipefail
 
@@ -32,7 +31,6 @@ link_skills() { # <glob-do-dir-skills> <rótulo>
 }
 
 echo "Expondo skills do Claude Code para o opencode em: $DEST"
-link_skills "$HOME/.claude/plugins/cache/claude-plugins-official/superpowers/*/skills" "superpowers"
 link_skills "$HOME/.claude/plugins/cache/caveman/caveman/*/skills" "caveman"
 
 echo ""

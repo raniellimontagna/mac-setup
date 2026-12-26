@@ -18,14 +18,13 @@ add_install() { # <marketplace-repo-github> <plugin@marketplace>
   claude plugin install "$2"      2>&1 | tail -1 || true
 }
 
-add_install anthropics/claude-plugins-official superpowers@claude-plugins-official
-add_install JuliusBrussee/caveman              caveman@caveman
+add_install JuliusBrussee/caveman caveman@caveman
 
 echo ""
 echo "Plugins instalados:"
-claude plugin list 2>&1 | grep -iE "superpowers|caveman" || true
+claude plugin list 2>&1 | grep -i "caveman" || true
 
 echo ""
 echo "Obs.:"
-echo "  - GSD (multi-runtime): rode 'bash gsd-install.sh' (@opengsd/gsd-core)."
+echo "  - GSD: só por projeto. Dentro do projeto, rode 'bash $HOME/Projetos/pessoal/mac-setup/gsd-install.sh'."
 echo "  - caveman no Codex: 'npx skills add JuliusBrussee/caveman -a codex'."
