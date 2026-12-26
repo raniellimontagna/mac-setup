@@ -34,3 +34,5 @@ node_modules/
 # --- Diversos ---
 *.pem
 .direnv/
+
+**/.claude/settings.local.json
