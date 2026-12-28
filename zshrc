@@ -247,7 +247,7 @@ claude_profile_shared() {
 claude_profile_shared contato
 claude_profile_shared ranielli
 claude_profile_shared orca   # conta dedicada da VM orca-dev, também usável no Mac
-claude_profile_shared juliano  # conta do Juliano: reservada no claude-auto (só com as outras cheias)
+claude_profile_shared juliano  # conta do Juliano: o claude-auto usa a partir de três contas no limite
 # No WSL (Windows) a orca-dev não é alcançável: sem leitura remota, a orca fica
 # reservada fixa (o claude-auto só a usa com as outras cheias).
 [ -n "${WSL_DISTRO_NAME:-}" ] && export CLAUDE_AUTO_REMOTES=""
