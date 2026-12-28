@@ -82,6 +82,9 @@ Instala as ferramentas, configura Git e SSH, e prepara o ambiente Node — tudo 
   Codex, agy, opencode) ao Chrome de verdade pela Playwright Extension. Substitui o Claude in Chrome,
   que só funciona na conta em que a extensão está logada. Instale a extensão, copie o token e rode
   `bash chrome-mcp/install.sh --from-clipboard`. Idempotente.
+- **[`playwright-cli/`](./playwright-cli/)**: `playwright-cli` (navegador isolado) e `chrome-cli` (Chrome
+  logado, com o mesmo token do `chrome-mcp`), mais a skill `navegador`. Substitui os MCPs `playwright` e
+  `chrome` no Claude Code sem deixar servidor parado. `bash playwright-cli/install.sh`. Idempotente.
 
 ### Apps instalados manualmente (sem cask)
 

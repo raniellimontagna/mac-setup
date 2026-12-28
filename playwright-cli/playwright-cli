@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+#
+# playwright-cli / chrome-cli: navegador para agentes, sem servidor parado.
+#
+# O mesmo script atende dois nomes (links em ~/.local/bin):
+#   playwright-cli  navegador isolado e sem janela, sem os logins do usuário.
+#   chrome-cli      o Chrome real, já logado, pela Playwright Extension.
+#
+# O que ele acrescenta ao CLI oficial (@playwright/cli, em ~/.local/share/playwright-cli):
+#   - nome de sessão próprio por sessão de agente. As sessões do CLI são globais:
+#     sem isso, dois agentes dividiriam a sessão "default";
+#   - encerramento após 10 minutos sem uso (PLAYWRIGHT_MCP_IDLE_TIMEOUT, em ms);
+#   - snapshots e logs em ~/.cache/playwright-cli, fora dos repositórios;
+#   - close-all e kill-all recusados, porque derrubam as sessões dos outros;
+#   - no Chrome real: token, perfil e recusa dos comandos que expõem cookies,
+#     armazenamento e cabeçalhos. É proteção contra descuido, não uma sandbox.
+#
+set -euo pipefail
+
+SELF="$(basename "$0")"
+CLI="$HOME/.local/share/playwright-cli/node_modules/@playwright/cli/playwright-cli.js"
+TOKEN_FILE="${CHROME_MCP_TOKEN_FILE:-$HOME/.config/chrome-mcp/token}"
+PROFILE="${CHROME_MCP_PROFILE:-Profile 1}"
+CACHE="$HOME/.cache/playwright-cli"
+NODE="$HOME/.local/share/fnm/node-versions/v24.18.0/installation/bin/node"
+[ -x "$NODE" ] || NODE="$(command -v node)"
+
+die(){ echo "$SELF: $1" >&2; exit 2; }
+[ -f "$CLI" ] || die "CLI não instalado. Rode: bash mac-setup/playwright-cli/install.sh"
+
+# --- Separa o nome da sessão, o comando e o resto ---
+name="" cmd="" args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -s=*|--session=*) name="${1#*=}" ;;
+    -s|--session) [ $# -ge 2 ] || die "falta o nome da sessão"; name="$2"; shift ;;
+    *) case "$1" in -*) ;; *) [ -n "$cmd" ] || cmd="$1" ;; esac; args+=("$1") ;;
+  esac
+  shift
+done
+
+# --- Nome da sessão: um por sessão de agente, com sufixo opcional (-s=nome) ---
+id="${CLAUDE_CODE_SESSION_ID:-${CODEX_THREAD_ID:-manual}}"; id="${id:0:8}"
+if [ "$SELF" = "chrome-cli" ]; then base="chrome-$id"; else base="pw-$id"; fi
+case "$name" in
+  ""|"$base"|"$base"-*) session="${name:-$base}" ;;
+  *) session="$base-$name" ;;
+esac
+case "$session" in *[!A-Za-z0-9._-]*) die "nome de sessão só aceita letras, números, ponto, hífen e _" ;; esac
+
+export NO_UPDATE_NOTIFIER=1   # versão fixada pelo install.sh
+export PLAYWRIGHT_MCP_IDLE_TIMEOUT="${PLAYWRIGHT_MCP_IDLE_TIMEOUT:-600000}"
+export PLAYWRIGHT_MCP_OUTPUT_DIR="$CACHE/$session"
+umask 077
+mkdir -p "$PLAYWRIGHT_MCP_OUTPUT_DIR"
+# Sobra de sessões encerradas por inatividade: apaga o que está parado há mais de um dia.
+find "$CACHE" -mindepth 1 -maxdepth 1 -type d -mtime +1 -exec rm -rf {} + 2>/dev/null || true
+
+run(){ "$NODE" "$CLI" "-s=$session" "$@"; }
+clean(){ rm -rf "${CACHE:?}/$session"; }
+
+case "$cmd" in
+  close-all|kill-all) die "$cmd derruba o navegador de outras sessões. Use: $SELF close" ;;
+esac
+
+# --- Navegador isolado ---
+if [ "$SELF" != "chrome-cli" ]; then
+  for a in ${args[@]+"${args[@]}"}; do
+    case "$a" in
+      --extension|--extension=*|*extension://*|*remote-debugging://*|--cdp=chrome|--cdp=msedge)
+        die "para o Chrome do usuário, use o chrome-cli" ;;
+    esac
+  done
+  if [ "$cmd" = "close" ]; then run "${args[@]}"; clean; exit 0; fi
+  run ${args[@]+"${args[@]}"}
+  exit
+fi
+
+# --- Chrome real ---
+attach(){
+  [ -s "$TOKEN_FILE" ] || die "sem token da extensão em $TOKEN_FILE"
+  PLAYWRIGHT_MCP_EXTENSION_TOKEN="$(cat "$TOKEN_FILE")" PLAYWRIGHT_MCP_RESUME_SESSION=1 \
+    "$NODE" "$CLI" attach --extension=chrome "--profile-dir-name=$PROFILE" "--session=$session"
+}
+is_open(){ run --raw eval '() => 1' >/dev/null 2>&1; }
+
+case "$cmd" in
+  ""|help)
+    cat <<'H'
+chrome-cli: usa o Chrome real do usuário, já logado.
+
+  chrome-cli open [url]     abre uma aba própria (ou reaproveita a desta sessão)
+  chrome-cli <comando>      snapshot, find, click, fill, press, eval, screenshot, tab-list...
+                            (lista completa: playwright-cli --help)
+  chrome-cli close          fecha as abas desta sessão e desconecta
+  chrome-cli detach         desconecta e deixa as abas abertas para o usuário
+
+Recusados aqui: cookies, armazenamento, cabeçalhos, run-code, gravações e delete-data.
+H
+    ;;
+  open|attach)
+    url=""
+    for a in "${args[@]}"; do
+      case "$a" in open|attach) ;; -*) die "o chrome-cli open só aceita a URL" ;; *) url="$a" ;; esac
+    done
+    if ! is_open; then
+      if [ -n "$url" ]; then attach >/dev/null; else attach; fi
+    fi
+    if [ -n "$url" ]; then run goto "$url"; fi
+    ;;
+  close)  run detach --close-tabs; clean ;;
+  detach) run detach; clean ;;
+  cookie-*|state-*|localstorage-*|sessionstorage-*|delete-data|request|request-headers|response-headers|run-code|tracing-*|recording-*|video-*|show|install|install-browser)
+    die "'$cmd' é recusado no Chrome logado (cookies, sessão e gravações). Para teste, use o playwright-cli" ;;
+  *) run "${args[@]}" ;;
+esac
